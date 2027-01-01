@@ -70,5 +70,5 @@ Dashboard: `cd web && npm i && npm run dev` with `NEXT_PUBLIC_SUPABASE_URL` + `N
 
 - Adzuna truncates ad descriptions, so skills mentioned late in an ad are undercounted — uniformly across all postings, so *rankings* stay meaningful.
 - Adzuna's coverage is not the entire Sydney market (it's an aggregator sample).
-- Salary medians use employer-stated figures only (Adzuna's ML-predicted salaries are excluded) and small samples are suppressed.
+- Salary medians use employer-stated figures only (Adzuna's ML-predicted salaries are excluded) and small samples are suppressed. Ranges starting below $40,000 are left out, because the source mixes hourly and daily rates with yearly pay.
 - History accumulates from July 2026 onward; the backfill seeded the first 30 days.
