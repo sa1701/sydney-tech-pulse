@@ -5,3 +5,7 @@ __pycache__/
 node_modules/
 .next/
 .vercel
+
+# Salary notebook: row-level data stays local
+analysis/data/
+.ipynb_checkpoints/
