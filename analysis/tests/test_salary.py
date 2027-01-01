@@ -71,9 +71,25 @@ def test_pay_model_recovers_known_effects():
         "employer": np.arange(n)})
     skills = pd.DataFrame({"aws": rng.random(n) < 0.3, "sql": rng.random(n) < 0.3})
     pay = np.log(100_000) + ads["level"].eq("senior") * np.log(1.2) + skills["aws"] * np.log(1.1)
+    pay += ads["search_role"].eq("devops") * np.log(0.7)
     ads["mid"] = np.exp(pay + rng.normal(0, 0.05, n))
     out = pay_model(ads, skills, draws=200)
     assert out.loc["level: senior", "effect"] == pytest.approx(20, abs=1.5)
+    assert out.loc["role: devops", "effect"] == pytest.approx(-30, abs=1.5)
     assert out.loc["skill: aws", "effect"] == pytest.approx(10, abs=1.5)
     assert out.loc["skill: sql", "low"] < 0 < out.loc["skill: sql", "high"]
     assert 0.5 < out.attrs["r2"] < 1
+
+
+def test_pay_model_range_is_wider_when_ads_share_an_employer():
+    rng = np.random.default_rng(1)
+    employer = np.repeat(np.arange(60), 20)  # 60 employers, 20 ads each
+    ads = pd.DataFrame({
+        "level": np.array(["junior", "mid", "senior", "lead"])[employer % 4],
+        "search_role": "software engineer",
+        "mid": np.exp(np.log(100_000) + rng.normal(0, 0.2, 60)[employer])})
+    width = {}
+    for name, groups in (("shared", employer), ("separate", np.arange(len(ads)))):
+        out = pay_model(ads.assign(employer=groups), pd.DataFrame(index=ads.index), draws=300)
+        width[name] = out.loc["level: senior", "high"] - out.loc["level: senior", "low"]
+    assert width["shared"] > 2 * width["separate"]
