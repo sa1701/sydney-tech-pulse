@@ -101,6 +101,8 @@ group by 1, 2, 3
 order by mentions desc;
 
 -- Median employer-stated salary band per skill (predicted salaries excluded).
+-- The source does not label the pay period, so hourly and daily rates arrive in
+-- the same columns. A range starting below 40000 is not a full-time yearly salary.
 create or replace view v_skill_salary as
 select s.slug,
        s.display,
@@ -111,7 +113,8 @@ select s.slug,
 from job_skills js
 join jobs   j on j.adzuna_id = js.adzuna_id
 join skills s on s.slug = js.skill_slug
-where j.salary_min is not null
+where j.salary_min >= 40000
+  and j.salary_max is not null
   and not j.salary_predicted
 group by 1, 2, 3
 having count(*) >= 3              -- suppress noisy tiny samples (n shown in UI)
